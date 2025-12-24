@@ -1,0 +1,98 @@
+{
+  "name": "databaseStructure",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "28eff13a-b6ec-4317-8f54-09f7adc3f06e",
+      "name": "When Executed by Another Workflow",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH tables AS (\n    SELECT table_name\n    FROM information_schema.tables\n    WHERE table_schema = 'public'\n      AND table_type = 'BASE TABLE'\n),\ncolumns AS (\n    SELECT \n        table_name,\n        column_name,\n        data_type\n    FROM information_schema.columns\n    WHERE table_schema = 'public'\n),\npks AS (\n    SELECT \n        tc.table_name,\n        kcu.column_name\n    FROM information_schema.table_constraints AS tc\n    JOIN information_schema.key_column_usage AS kcu\n        ON tc.constraint_name = kcu.constraint_name\n       AND tc.table_schema = kcu.table_schema\n    WHERE tc.constraint_type = 'PRIMARY KEY'\n      AND tc.table_schema = 'public'\n),\nfks AS (\n    SELECT\n        tc.table_name AS source_table,\n        kcu.column_name AS source_column,\n        ccu.table_name AS target_table,\n        ccu.column_name AS target_column\n    FROM information_schema.table_constraints AS tc\n    JOIN information_schema.key_column_usage AS kcu\n        ON tc.constraint_name = kcu.constraint_name\n       AND tc.table_schema = kcu.table_schema\n    JOIN information_schema.constraint_column_usage AS ccu\n        ON ccu.constraint_name = tc.constraint_name\n       AND ccu.table_schema = tc.table_schema\n    WHERE tc.constraint_type = 'FOREIGN KEY'\n      AND tc.table_schema = 'public'\n)\nSELECT jsonb_pretty(\n    jsonb_agg(\n        jsonb_build_object(\n            'table', t.table_name,\n            'columns', (\n                SELECT jsonb_agg(\n                    jsonb_build_object(\n                        'name', c.column_name,\n                        'type', c.data_type,\n                        'is_primary_key', (c.column_name IN (\n                            SELECT column_name FROM pks WHERE table_name = t.table_name\n                        ))\n                    )\n                )\n                FROM columns c\n                WHERE c.table_name = t.table_name\n            ),\n            'foreign_keys', (\n                SELECT COALESCE(jsonb_agg(\n                    jsonb_build_object(\n                        'column', f.source_column,\n                        'references_table', f.target_table,\n                        'references_column', f.target_column\n                    )\n                ), '[]'::jsonb)\n                FROM fks f\n                WHERE f.source_table = t.table_name\n            )\n        )\n    )\n) AS db_schema\nFROM tables t;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        208,
+        0
+      ],
+      "id": "b2a0169a-9e36-473c-969c-7dca85a5d445",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "amjkdaASHTWl4hnn",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce934f36-3f39-4c9c-a65e-b2ce8d2b2d12",
+              "name": "db_schema",
+              "value": "={{ $json.db_schema }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "079618b9-6461-4506-a58c-d68b8d9d41fa",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "81c199de-6ba4-40c7-9f6d-d3f6d543a6b3",
+  "meta": {
+    "instanceId": "55c3b8744f8a8888e52ff766ceb7cd0ab22cfbadd3e6d1efb85642e47a580076"
+  },
+  "id": "e5jwuANADYCihhn3",
+  "tags": []
+}

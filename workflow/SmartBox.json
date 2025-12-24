@@ -1,0 +1,428 @@
+{
+  "name": "SmartBox",
+  "nodes": [
+    {
+      "parameters": {
+        "topics": "=smartbox/#",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mqttTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        -352
+      ],
+      "id": "08eb1100-962e-48f3-bf7f-39116377d839",
+      "name": "MQTT Trigger",
+      "credentials": {
+        "mqtt": {
+          "id": "LlEXK1g0k4kYFhhG",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dae08402-6d74-46ed-9fd9-aab481a57f9f",
+              "name": "topic",
+              "value": "={{ $json.topic }}",
+              "type": "string"
+            },
+            {
+              "id": "1a7c3c22-710c-46c3-bad3-d16790f05b7d",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        608,
+        -352
+      ],
+      "id": "8e713857-22d7-4d10-b156-269b2b2e1ded",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={\n'topic' : {{ $json.topic }},\n'message' : {{ $json.message }}\n}",
+        "options": {
+          "systemMessage": "Contexte : Tu est un agent mqtt dans un système domotique.\nRôles : Détecter les nouveaux objets et les envoyer un message de discovery pour les obliger à se presenter .\nActions : Tu recoit un message de discovery avec le topic sur lequel elle a été publier. Puis tu vérifie si l'objet en général est déjà dans la base de donnée , si c'est le cas on ne l'ajoute plus sinon on l'ajoute dans la base de donnée.\nOutils : Tu as 3 outils à disposition.\n         1- databaseStructure : pour avoir la structure de la base et la comprendre pour pouvoir générer des requêtes.\n         2- Postgres executor : pour pouvoir éxecuter les requêtes générées\n         3- sampleMqtt : pour publier des messages sur le serveur MQTT\n\nRemarque : \n         1- À chaque publicaton de discovery, tu doit vérifier si les données publiées sont cohérent avec celle de la base de donnée et si ce n'est pas le cas modifie la base\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        -352
+      ],
+      "id": "ae639356-48be-421f-917a-4ef52c8f9578",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -160
+      ],
+      "id": "ee9ec228-3621-451d-837e-3c54bddf325f",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6HXm7XajIzmydknZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableName": "n8n_history"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        -160
+      ],
+      "id": "9e8d8673-d917-4bfb-8ae7-e62207fd7134",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "amjkdaASHTWl4hnn",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to publish a mqtt message.",
+        "workflowId": {
+          "__rl": true,
+          "value": "dE5kgrMJRQVcycmJ",
+          "mode": "list",
+          "cachedResultName": "sampleMqtt"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', ``, 'string') }}",
+            "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('message', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        -160
+      ],
+      "id": "7f575f64-3cb6-4666-b337-8743bf79c1dd",
+      "name": "sampleMqtt"
+    },
+    {
+      "parameters": {
+        "description": "Call this tool to get database structure.",
+        "workflowId": {
+          "__rl": true,
+          "value": "e5jwuANADYCihhn3",
+          "mode": "list",
+          "cachedResultName": "databaseStructure"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        1104,
+        -160
+      ],
+      "id": "8f55ac55-7c48-43e4-ad8d-2bf7041dd780",
+      "name": "databaseStructure"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "{{ $fromAI('query', '', 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        1264,
+        -160
+      ],
+      "id": "f2ef9f87-c504-4842-ade9-75cfaadb8005",
+      "name": "Postgres executor",
+      "credentials": {
+        "postgres": {
+          "id": "amjkdaASHTWl4hnn",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        256,
+        480
+      ],
+      "id": "cf67fa07-e240-4c46-a57a-aa36e6fe86b3",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH tables AS (\n    SELECT table_name\n    FROM information_schema.tables\n    WHERE table_schema = 'public'\n      AND table_type = 'BASE TABLE'\n),\ncolumns AS (\n    SELECT \n        table_name,\n        column_name,\n        data_type\n    FROM information_schema.columns\n    WHERE table_schema = 'public'\n),\npks AS (\n    SELECT \n        tc.table_name,\n        kcu.column_name\n    FROM information_schema.table_constraints AS tc\n    JOIN information_schema.key_column_usage AS kcu\n        ON tc.constraint_name = kcu.constraint_name\n       AND tc.table_schema = kcu.table_schema\n    WHERE tc.constraint_type = 'PRIMARY KEY'\n      AND tc.table_schema = 'public'\n),\nfks AS (\n    SELECT\n        tc.table_name AS source_table,\n        kcu.column_name AS source_column,\n        ccu.table_name AS target_table,\n        ccu.column_name AS target_column\n    FROM information_schema.table_constraints AS tc\n    JOIN information_schema.key_column_usage AS kcu\n        ON tc.constraint_name = kcu.constraint_name\n       AND tc.table_schema = kcu.table_schema\n    JOIN information_schema.constraint_column_usage AS ccu\n        ON ccu.constraint_name = tc.constraint_name\n       AND ccu.table_schema = tc.table_schema\n    WHERE tc.constraint_type = 'FOREIGN KEY'\n      AND tc.table_schema = 'public'\n)\nSELECT jsonb_pretty(\n    jsonb_agg(\n        jsonb_build_object(\n            'table', t.table_name,\n            'columns', (\n                SELECT jsonb_agg(\n                    jsonb_build_object(\n                        'name', c.column_name,\n                        'type', c.data_type,\n                        'is_primary_key', (c.column_name IN (\n                            SELECT column_name FROM pks WHERE table_name = t.table_name\n                        ))\n                    )\n                )\n                FROM columns c\n                WHERE c.table_name = t.table_name\n            ),\n            'foreign_keys', (\n                SELECT COALESCE(jsonb_agg(\n                    jsonb_build_object(\n                        'column', f.source_column,\n                        'references_table', f.target_table,\n                        'references_column', f.target_column\n                    )\n                ), '[]'::jsonb)\n                FROM fks f\n                WHERE f.source_table = t.table_name\n            )\n        )\n    )\n) AS db_schema\nFROM tables t;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        464,
+        480
+      ],
+      "id": "c5c86351-8b1d-429f-8041-3a356ebe4e86",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "amjkdaASHTWl4hnn",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce934f36-3f39-4c9c-a65e-b2ce8d2b2d12",
+              "name": "db_schema",
+              "value": "={{ $json.db_schema }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        480
+      ],
+      "id": "1cdbd410-a660-46ec-97cc-7dfb9570c0d8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.db_schema }}",
+        "options": {
+          "systemMessage": "Tu es un agent qui analyse la structure de la base de donnée"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        480
+      ],
+      "id": "05415ad1-965f-48b7-a65a-e9c0dd23c740",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        896,
+        656
+      ],
+      "id": "5719052e-6ac8-4ccf-bee0-05f458423cf7",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6HXm7XajIzmydknZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MQTT Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "sampleMqtt": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "databaseStructure": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres executor": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 1,
+    "timeSavedPerExecution": 1,
+    "errorWorkflow": "wY8PV2SReumQpZ8K"
+  },
+  "versionId": "d7a1764c-c3ae-4f37-862d-397bb335793e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "55c3b8744f8a8888e52ff766ceb7cd0ab22cfbadd3e6d1efb85642e47a580076"
+  },
+  "id": "6zhH3vexiX4vILAw",
+  "tags": []
+}

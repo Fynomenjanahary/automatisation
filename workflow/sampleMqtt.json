@@ -1,0 +1,110 @@
+{
+  "name": "sampleMqtt",
+  "nodes": [
+    {
+      "parameters": {
+        "topic": "={{ $json.topic }}",
+        "sendInputData": false,
+        "message": "={{ $json.message }}",
+        "options": {
+          "retain": false
+        }
+      },
+      "id": "693638a4-a5ef-4e7c-a9cb-ba53e2c8c73c",
+      "name": "MQTT Publish Topic Node",
+      "type": "n8n-nodes-base.mqtt",
+      "position": [
+        192,
+        400
+      ],
+      "typeVersion": 1,
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "mqtt": {
+          "id": "LlEXK1g0k4kYFhhG",
+          "name": "MQTT account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Publishes MQTT topic \"pin-control\" with the payload data to control the GPIO on the ESP32 microcontroller",
+        "height": 100
+      },
+      "id": "738ffe4e-f857-4c7f-9f44-c28b019ee402",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        144,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "inputSource": "jsonExample",
+        "jsonExample": "{\n  \"topic\": \"a string\",\n  \"message\": \"a string\"\n}"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -112,
+        400
+      ],
+      "id": "da34edc2-7705-484c-9d99-bb42b57cf63b",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $json.topic }}\n{{ $json.message }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        1488
+      ],
+      "id": "0bb7a43e-601c-44f0-a1ae-43a6ff2a668f",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "MQTT Publish Topic Node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MQTT Publish Topic Node": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ca640d29-9f99-4e63-9738-f4148199bcbf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "55c3b8744f8a8888e52ff766ceb7cd0ab22cfbadd3e6d1efb85642e47a580076"
+  },
+  "id": "dE5kgrMJRQVcycmJ",
+  "tags": []
+}
